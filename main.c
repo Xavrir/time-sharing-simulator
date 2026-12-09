@@ -52,7 +52,6 @@ typedef struct {
 
 static volatile sig_atomic_t tick_pending;
 static volatile sig_atomic_t quit_requested;
-/* Stops -O2 from removing the burn loop. */
 static volatile long         sink;
 
 static void die(const char *what)
@@ -115,7 +114,6 @@ static void mark_done(sim *s, int idx)
     s->live--;
     printf(EVENT_PAD "- P%d %s finishes\n", s->procs[idx].id, JOBS[idx].name);
 
-    /* Clear pid so a reused pid cannot match later. */
     s->procs[idx].pid = -1;
 
     if (s->running == idx)
@@ -306,7 +304,6 @@ static void print_stats(const sim *s)
            s->switches, s->tick, s->quantum_ms);
 }
 
-/* Signal handlers must stay async signal safe; set flags only. */
 static void on_alarm(int sig)
 {
     (void)sig;
@@ -422,7 +419,6 @@ int main(int argc, char **argv)
     report_tick(&s);
 
     while (!quit_requested && s.live > 0 && s.tick < MAX_TICKS - 1) {
-        /* Unblock SIGALRM and wait atomically; pause() can miss a tick. */
         while (!tick_pending && !quit_requested)
             sigsuspend(&resume_mask);
         if (quit_requested)
