@@ -160,9 +160,10 @@ static void sched_record(sim *s)
 
         if (!s->procs[i].arrived || s->procs[i].done)
             mark = ' ';
-        else if (i == s->running)
+        else if (i == s->running) {
             mark = '#';
-        else
+            s->procs[i].quanta++;
+        } else
             mark = '.';
 
         s->chart[i][s->tick] = mark;
@@ -187,8 +188,6 @@ static void sched_preempt(sim *s)
 
     int idx = s->running;
     pcb *p  = &s->procs[idx];
-
-    p->quanta++;
 
     /* SIGSTOP cannot be caught, blocked or ignored. That is the point. The
        process gets no say in being stopped. */
